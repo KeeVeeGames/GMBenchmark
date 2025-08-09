@@ -171,6 +171,30 @@ function TestCase(name, fn, init = function() { }) constructor {
     self.init = method(self, init);
     self.runtime = undefined;
     self.color = c_white;
+    
+    
+    // custom
+    
+    var i;
+    
+    self.arrayTest = array_create(100_000);
+    i = 0;
+    repeat (100_000) {
+        self.arrayTest[i++] = 10;
+    }
+    
+    self.bufferTest = buffer_create(100_000, buffer_fast, 1);
+    i = 0;
+    repeat (100_000) {
+        buffer_write(self.bufferTest, buffer_u8, 10);
+    }
+    
+    self.listTest = ds_list_create();
+    i = 0;
+    self.listTest[| 100_000] = 10;
+    repeat (100_000) {
+        self.listTest[| i++] = 10;
+    }
 }
 
 function colour_to_hex(color) {

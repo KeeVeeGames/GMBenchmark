@@ -433,38 +433,42 @@ Benchmarks = [
     #region buffer access
     new Benchmark("Buffer Access", [
         new TestCase("array read", function(iterations) {
-            var array = array_create(iterations);
             var i = 0;
             repeat (iterations) {
-                var n = array[i++];
+                var n = arrayTest[i++];
             }
         }), new TestCase("array write", function(iterations) {
-            var array = array_create(iterations);
             var i = 0;
             repeat (iterations) {
-                array[i++] = 10;
+                arrayTest[i++] = 10;
             }
         }), new TestCase("buffer_read", function(iterations) {
-            var buffer = buffer_create(iterations, buffer_fast, 1);
             repeat (iterations) {
-                buffer_read(buffer, buffer_u8);
+                buffer_read(bufferTest, buffer_u8);
             }
         }), new TestCase("buffer_write", function(iterations) {
-            var buffer = buffer_create(iterations, buffer_fast, 1);
             repeat (iterations) {
-                buffer_write(buffer, buffer_u8, 10);
+                buffer_write(bufferTest, buffer_u8, 10);
             }
         }), new TestCase("buffer_peek", function(iterations) {
-            var buffer = buffer_create(iterations, buffer_fast, 1);
             var i = 0;
             repeat (iterations) {
-                buffer_peek(buffer, i++, buffer_u8);
+                buffer_peek(bufferTest, i++, buffer_u8);
             }
         }), new TestCase("buffer_poke", function(iterations) {
-            var buffer = buffer_create(iterations, buffer_fast, 1);
             var i = 0;
             repeat (iterations) {
-                buffer_poke(buffer, i++, buffer_u8, 10);
+                buffer_poke(bufferTest, i++, buffer_u8, 10);
+            }
+        }), new TestCase("list read", function(iterations) {
+            var i = 0;
+            repeat (iterations) {
+                var n = listTest[| i++];
+            }
+        }), new TestCase("list write", function(iterations) {
+            var i = 0;
+            repeat (iterations) {
+                listTest[| i++] = 10;
             }
         }),
     ]),
