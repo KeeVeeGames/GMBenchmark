@@ -228,6 +228,67 @@ Benchmarks = [
     ]),
     #endregion
     
+    #region polymorphic functions
+    new Benchmark("Conditions vs polymorphic functions", [
+        new TestCase("conditions plain", function(iterations) {
+            repeat (iterations) {
+                var config = irandom(7);
+                switch (config) {
+                    case 0: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 1: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 2: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 3: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 4: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 5: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 6: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 7: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                }
+            }
+        }),
+        new TestCase("conditions call", function(iterations) {
+            func0 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func1 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func2 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func3 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func4 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func5 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func6 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func7 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            
+            repeat (iterations) {
+                var config = irandom(7);
+                switch (config) {
+                    case 0: var result = func0(); break;
+                    case 1: var result = func1(); break;
+                    case 2: var result = func2(); break;
+                    case 3: var result = func3(); break;
+                    case 4: var result = func4(); break;
+                    case 5: var result = func5(); break;
+                    case 6: var result = func6(); break;
+                    case 7: var result = func7(); break;
+                }
+            }
+        }),
+        new TestCase("polymorphic", function(iterations) {
+            funcs = array_create(8);
+            
+            funcs[0] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[1] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[2] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[3] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[4] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[5] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[6] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[7] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            
+            repeat (iterations) {
+                var config = irandom(7);
+                funcs[config]();
+            }
+        })
+    ]),
+    #endregion
+    
     #region hash functions
     new Benchmark("Hash functions (string)", [
         new TestCase("md5", function(iterations) {
