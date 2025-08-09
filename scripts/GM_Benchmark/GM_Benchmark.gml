@@ -535,6 +535,15 @@ Benchmarks = [
                 var result = dot_product(x1, y1, x2, y2);
             }
         }),
+        new TestCase("2D, custom", function(iterations) {
+            var x1 = 1;
+            var y1 = 2;
+            var x2 = 3;
+            var y2 = 4;
+            repeat (iterations) {
+                var result = dot_product_custom(x1, y1, x2, y2);
+            }
+        }),
         new TestCase("3D, manually", function(iterations) {
             var x1 = 1;
             var y1 = 2;
@@ -555,6 +564,17 @@ Benchmarks = [
             var z2 = 6;
             repeat (iterations) {
                 var result = dot_product_3d(x1, y1, z1, x2, y2, z2);
+            }
+        }),
+        new TestCase("3D, custom", function(iterations) {
+            var x1 = 1;
+            var y1 = 2;
+            var z1 = 3;
+            var x2 = 4;
+            var y2 = 5;
+            var z2 = 6;
+            repeat (iterations) {
+                var result = dot_product_3d_custom(x1, y1, z1, x2, y2, z2);
             }
         })
     ]),
