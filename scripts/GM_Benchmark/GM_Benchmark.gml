@@ -289,6 +289,47 @@ Benchmarks = [
     ]),
     #endregion
     
+    #region lerp
+    new Benchmark("Lerp", [
+        new TestCase("runtime", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = lerp(a, b, t);
+            }
+        }), new TestCase("manually", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = a + (b - a) * t;
+            }
+        }), new TestCase("dt runtime", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = lerp(a, b, 1 - power(1 - t, t));
+            }
+        }), new TestCase("dt manually", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = (a - b) * power(1 - t, t) + b;
+            }
+        }), new TestCase("decay manually", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = (a - b) * exp(0.288 * t) + b;
+            }
+        }),
+    ]),
+    #endregion
+    
     #region hash functions
     new Benchmark("Hash functions (string)", [
         new TestCase("md5", function(iterations) {
