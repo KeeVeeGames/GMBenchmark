@@ -319,6 +319,13 @@ Benchmarks = [
                 var t = random(1);
                 var result = (a - b) * power(1 - t, t) + b;
             }
+        }), new TestCase("dt exp", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = (a - b) * exp(t * ln(1 - t)) + b;
+            }
         }), new TestCase("decay manually", function(iterations) {
             repeat (iterations) {
                 var a = random(1000);
