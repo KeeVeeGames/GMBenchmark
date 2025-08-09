@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"BitSetBuffer",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"BitSetBuffer",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

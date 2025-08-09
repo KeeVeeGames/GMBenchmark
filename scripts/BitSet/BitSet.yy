@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"BitSet",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"BitSet",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

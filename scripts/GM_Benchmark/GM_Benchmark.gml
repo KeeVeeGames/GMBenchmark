@@ -80,7 +80,154 @@ function normal_rsqrt(number) {
     return 1 / sqrt(number);
 }
 
+#macro ENTRIES_NUMBER 1024
+
 Benchmarks = [
+    #region array vs bitsets
+    new Benchmark("Array vs BitSets", [
+        new TestCase("array add", function(iterations) {
+            var array = array_create(ENTRIES_NUMBER, false);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                array[index] = true;
+            }
+        }),
+        new TestCase("array has", function(iterations) {
+            var array = array_create(ENTRIES_NUMBER, false);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = array[index];
+            }
+        }),
+        // new TestCase("bitset8 add", function(iterations) {
+        //     var bitstet8 = new BitSet8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitstet8.add(index);
+        //     }
+        // }),
+        // new TestCase("bitset8 has", function(iterations) {
+        //     var bitstet8 = new BitSet8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitstet8.has(index);
+        //     }
+        // }),
+        // new TestCase("bitset16 add", function(iterations) {
+        //     var bitstet16 = new BitSet16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitstet16.add(index);
+        //     }
+        // }),
+        // new TestCase("bitset16 has", function(iterations) {
+        //     var bitstet16 = new BitSet16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitstet16.has(index);
+        //     }
+        // }),
+        // new TestCase("bitset32 add", function(iterations) {
+        //     var bitset32 = new BitSet32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitset32.add(index);
+        //     }
+        // }),
+        // new TestCase("bitset32 has", function(iterations) {
+        //     var bitset32 = new BitSet32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitset32.has(index);
+        //     }
+        // }),
+        new TestCase("bitsetarray add", function(iterations) {
+            var bitsetarray = new BitSetArray(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                bitsetarray.add(index);
+            }
+        }),
+        new TestCase("bitsetarray has", function(iterations) {
+            var bitsetarray = new BitSetArray(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = bitsetarray.has(index);
+            }
+        }),
+        new TestCase("bitset64 add", function(iterations) {
+            var bitset64 = new BitSet64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                bitset64.add(index);
+            }
+        }),
+        new TestCase("bitset64 has", function(iterations) {
+            var bitset64 = new BitSet64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = bitset64.has(index);
+            }
+        }),
+        // new TestCase("bitsetbuffer8 add", function(iterations) {
+        //     var bitsetbuffer8 = new BitSetBuffer8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitsetbuffer8.add(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer8 has", function(iterations) {
+        //     var bitsetbuffer8 = new BitSetBuffer8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitsetbuffer8.has(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer16 add", function(iterations) {
+        //     var bitsetbuffer16 = new BitSetBuffer16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitsetbuffer16.add(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer16 has", function(iterations) {
+        //     var bitsetbuffer16 = new BitSetBuffer16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitsetbuffer16.has(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer32 add", function(iterations) {
+        //     var bitsetbuffer32 = new BitSetBuffer32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitsetbuffer32.add(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer32 has", function(iterations) {
+        //     var bitsetbuffer32 = new BitSetBuffer32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitsetbuffer32.has(index);
+        //     }
+        // }),
+        new TestCase("bitsetbuffer64 add", function(iterations) {
+            var bitsetbuffer64 = new BitSetBuffer64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                bitsetbuffer64.add(index);
+            }
+        }),
+        new TestCase("bitsetbuffer64 has", function(iterations) {
+            var bitsetbuffer64 = new BitSetBuffer64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = bitsetbuffer64.has(index);
+            }
+        }),
+    ]),
+    #endregion
+    
     #region hash functions
     new Benchmark("Hash functions (string)", [
         new TestCase("md5", function(iterations) {
