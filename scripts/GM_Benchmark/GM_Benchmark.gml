@@ -80,9 +80,67 @@ function normal_rsqrt(number) {
     return 1 / sqrt(number);
 }
 
+function possiblyFail() {
+    if (random(1) < 0.5) {
+        throw "oops";
+    }
+    return "good value";
+}
+function possiblyFailControl() {
+    return "good value";
+}
+function possiblyFailErrorCode() {
+    if (random(1) < 0.5) {
+        return undefined;
+    }
+    return 12345;
+}
+
 #macro ENTRIES_NUMBER 1024
 
 Benchmarks = [
+    #region try catch
+    
+    new Benchmark("try catch", [
+        new TestCase("normal code", function(iterations) {
+            var n = 0;
+            var m = 1;
+            repeat (iterations) {
+                n += log2(m);
+            }
+        }), new TestCase("try (in this stack frame)", function(iterations) {
+            var n = 0;
+            var m = 0;
+            repeat (iterations) {
+                try {
+                    n += log2(m);
+                } catch (e) { }
+            }
+        }),
+        new TestCase("try (caught sometimes)", function(iterations) {
+            repeat (iterations) {
+                try {
+                   possiblyFail();
+                } catch (err) { }
+            }
+        }), new TestCase("using error codes instead", function(iterations) {
+            repeat (iterations) {
+                var status = possiblyFailErrorCode();
+                
+                // this part will be optimzied out by the gm compiler, just play along
+                if (status == undefined) {
+                    // assume some error has happened...
+                }
+            }
+        }), new TestCase("control group", function(iterations) {
+            repeat (iterations) {
+                possiblyFailControl();
+            }
+        })
+    ]),
+    
+    #endregion
+    
     #region hash functions
     new Benchmark("Hash functions (string)", [
         new TestCase("md5", function(iterations) {
@@ -94,6 +152,40 @@ Benchmarks = [
             var str = string_repeat("ABC", 1000);
             repeat (iterations) {
                 sha1_string_unicode(str);
+            }
+        })
+    ]),
+    #endregion
+    
+    new Benchmark("bitwise and bittomfoolery", [
+        new TestCase("n / 16", function(iterations) {
+            var n = 1000;
+            repeat (iterations) {
+                var result = n / 16;
+            }
+        }),
+        new TestCase("n div 16", function(iterations) {
+            var n = 1000;
+            repeat (iterations) {
+                var result = n div 16;
+            }
+        }),
+        new TestCase("int(n) div 16", function(iterations) {
+            var n = int64(1000);
+            repeat (iterations) {
+                var result = n / 16;
+            }
+        }),
+        new TestCase("n >> 4", function(iterations) {
+            var n = 1000;
+            repeat (iterations) {
+                var result = n >> 4;
+            }
+        }),
+        new TestCase("int64(n) >> 4", function(iterations) {
+            var n = int64(1000);
+            repeat (iterations) {
+                var result = n >> 4;
             }
         })
     ]),
@@ -153,7 +245,7 @@ Benchmarks = [
     #endregion
     
     #region quake square root
-    new Benchmark("\"Fast\" inverse square root", [
+    new Benchmark("Fast inverse square root", [
         new TestCase("Q_rsqrt", function(iterations) {
             repeat (iterations) {
                 Q_rsqrt(0.5);
@@ -1058,6 +1150,23 @@ function avec3_dot(v1, v2) {
 }
 #endregion
 
+// deal with command line stuff after all of the benchmarks have been defined
 
+var ide_cmd_args = [
+    //"Fast inverse square root", "-trials", 5,
+    //"-dontkill", "-file", "C:/Users/drago/results.txt",
+    //"Math Functions", "Fast Loops"
+];
+
+if (GM_build_type == "run") {
+    deal_with_cmd_args(ide_cmd_args);
+} else {
+    var n = parameter_count() - 1
+    var cmd_args = array_create(n);
+    for (var i = 0; i < n; i++) {
+        cmd_args[i] = parameter_string(i + 1);
+    }
+    deal_with_cmd_args(cmd_args);
+}
 
 Benchmarks = array_concat(BenchmarksCustom, Benchmarks);
