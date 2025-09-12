@@ -183,7 +183,7 @@ function TestCase(name, fn, init = function() { }) constructor {
         self.arrayTest[i++] = 10;
     }
     
-    self.bufferTest = buffer_create(100_000, buffer_fast, 1);
+    self.bufferTest = buffer_create(100_000, buffer_grow, 1);
     i = 0;
     repeat (100_000) {
         buffer_write(self.bufferTest, buffer_u8, 10);

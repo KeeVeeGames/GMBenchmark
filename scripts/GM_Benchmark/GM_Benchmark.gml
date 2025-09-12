@@ -83,6 +83,45 @@ function normal_rsqrt(number) {
 #macro ENTRIES_NUMBER 1024
 
 Benchmarks = [
+    #region buffer clear
+    
+    new Benchmark("Buffer clear", [
+        new TestCase("With 1 byte", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u8, 0, 100_000);
+            }
+        }),
+        new TestCase("With 2 bytes", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u16, 0, 100_000);
+            }
+        }),
+        new TestCase("With 4 bytes", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u32, 0, 100_000);
+            }
+        }),
+        new TestCase("With 8 bytes", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u64, 0, 100_000);
+            }
+        }),
+        new TestCase("Resize", function(iterations) {
+            repeat (iterations) {
+                buffer_resize(bufferTest, 0);
+                buffer_resize(bufferTest, 100_000);
+            }
+        }),
+        new TestCase("Recreate", function(iterations) {
+            repeat (iterations) {
+                buffer_delete(bufferTest);
+                bufferTest = buffer_create(100_000, buffer_grow, 1);
+            }
+        }),
+    ]),
+    
+    #endregion
+    
     #region array vs bitsets
     new Benchmark("Array vs BitSets", [
         new TestCase("array add", function(iterations) {
