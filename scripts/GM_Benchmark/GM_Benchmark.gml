@@ -122,6 +122,55 @@ Benchmarks = [
     
     #endregion
     
+    #region matrix multiplication
+    
+    new Benchmark("Matrix multiplication", [
+        new TestCase("Allocating new array", function(iterations) {
+            var matrix1 = matrix_build_identity();
+            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
+            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
+            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
+            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
+            repeat (iterations) {
+                matrix1 = matrix_multiply(matrix1, matrix2);
+                matrix1 = matrix_multiply(matrix1, matrix3);
+                matrix1 = matrix_multiply(matrix1, matrix4);
+                matrix1 = matrix_multiply(matrix1, matrix5);
+            }
+        }),
+        new TestCase("Reusing old array", function(iterations) {
+            var matrix1 = matrix_build_identity();
+            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
+            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
+            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
+            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
+            repeat (iterations) {
+                matrix_multiply(matrix1, matrix2, matrix1);
+                matrix_multiply(matrix1, matrix3, matrix1);
+                matrix_multiply(matrix1, matrix4, matrix1);
+                matrix_multiply(matrix1, matrix5, matrix1);
+            }
+        }),
+        new TestCase("Matrix stack", function(iterations) {
+            var matrix1 = matrix_build_identity();
+            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
+            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
+            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
+            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
+            repeat (iterations) {
+                matrix_stack_clear();
+                matrix_stack_push(matrix1);
+                matrix_stack_push(matrix2);
+                matrix_stack_push(matrix3);
+                matrix_stack_push(matrix4);
+                matrix_stack_push(matrix5);
+                matrix1 = matrix_stack_top();
+            }
+        }),
+    ]),
+    
+    #endregion
+    
     #region array vs bitsets
     new Benchmark("Array vs BitSets", [
         new TestCase("array add", function(iterations) {
