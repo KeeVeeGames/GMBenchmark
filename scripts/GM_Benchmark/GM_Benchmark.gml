@@ -83,399 +83,6 @@ function normal_rsqrt(number) {
 #macro ENTRIES_NUMBER 1024
 
 Benchmarks = [
-    #region buffer clear
-    
-    new Benchmark("Buffer clear", [
-        new TestCase("With 1 byte", function(iterations) {
-            repeat (iterations) {
-                buffer_fill(bufferTest, 0, buffer_u8, 0, 100_000);
-            }
-        }),
-        new TestCase("With 2 bytes", function(iterations) {
-            repeat (iterations) {
-                buffer_fill(bufferTest, 0, buffer_u16, 0, 100_000);
-            }
-        }),
-        new TestCase("With 4 bytes", function(iterations) {
-            repeat (iterations) {
-                buffer_fill(bufferTest, 0, buffer_u32, 0, 100_000);
-            }
-        }),
-        new TestCase("With 8 bytes", function(iterations) {
-            repeat (iterations) {
-                buffer_fill(bufferTest, 0, buffer_u64, 0, 100_000);
-            }
-        }),
-        new TestCase("Resize", function(iterations) {
-            repeat (iterations) {
-                buffer_resize(bufferTest, 0);
-                buffer_resize(bufferTest, 100_000);
-            }
-        }),
-        new TestCase("Recreate", function(iterations) {
-            repeat (iterations) {
-                buffer_delete(bufferTest);
-                bufferTest = buffer_create(100_000, buffer_grow, 1);
-            }
-        }),
-    ]),
-    
-    #endregion
-    
-    #region matrix multiplication
-    
-    new Benchmark("Matrix multiplication", [
-        new TestCase("Allocating new array", function(iterations) {
-            var matrix1 = matrix_build_identity();
-            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
-            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
-            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
-            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
-            repeat (iterations) {
-                matrix1 = matrix_multiply(matrix1, matrix2);
-                matrix1 = matrix_multiply(matrix1, matrix3);
-                matrix1 = matrix_multiply(matrix1, matrix4);
-                matrix1 = matrix_multiply(matrix1, matrix5);
-            }
-        }),
-        new TestCase("Reusing old array", function(iterations) {
-            var matrix1 = matrix_build_identity();
-            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
-            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
-            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
-            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
-            repeat (iterations) {
-                matrix_multiply(matrix1, matrix2, matrix1);
-                matrix_multiply(matrix1, matrix3, matrix1);
-                matrix_multiply(matrix1, matrix4, matrix1);
-                matrix_multiply(matrix1, matrix5, matrix1);
-            }
-        }),
-        new TestCase("Matrix stack", function(iterations) {
-            var matrix1 = matrix_build_identity();
-            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
-            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
-            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
-            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
-            repeat (iterations) {
-                matrix_stack_clear();
-                matrix_stack_push(matrix1);
-                matrix_stack_push(matrix2);
-                matrix_stack_push(matrix3);
-                matrix_stack_push(matrix4);
-                matrix_stack_push(matrix5);
-                matrix1 = matrix_stack_top();
-            }
-        }),
-    ]),
-    
-    #endregion
-    
-    #region array vs bitsets
-    new Benchmark("Array vs BitSets", [
-        new TestCase("array add", function(iterations) {
-            var array = array_create(ENTRIES_NUMBER, false);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                array[index] = true;
-            }
-        }),
-        new TestCase("array has", function(iterations) {
-            var array = array_create(ENTRIES_NUMBER, false);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                var n = array[index];
-            }
-        }),
-        // new TestCase("bitset8 add", function(iterations) {
-        //     var bitstet8 = new BitSet8(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         bitstet8.add(index);
-        //     }
-        // }),
-        // new TestCase("bitset8 has", function(iterations) {
-        //     var bitstet8 = new BitSet8(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         var n = bitstet8.has(index);
-        //     }
-        // }),
-        // new TestCase("bitset16 add", function(iterations) {
-        //     var bitstet16 = new BitSet16(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         bitstet16.add(index);
-        //     }
-        // }),
-        // new TestCase("bitset16 has", function(iterations) {
-        //     var bitstet16 = new BitSet16(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         var n = bitstet16.has(index);
-        //     }
-        // }),
-        // new TestCase("bitset32 add", function(iterations) {
-        //     var bitset32 = new BitSet32(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         bitset32.add(index);
-        //     }
-        // }),
-        // new TestCase("bitset32 has", function(iterations) {
-        //     var bitset32 = new BitSet32(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         var n = bitset32.has(index);
-        //     }
-        // }),
-        new TestCase("bitsetarray add", function(iterations) {
-            var bitsetarray = new BitSetArray(ENTRIES_NUMBER);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                bitsetarray.add(index);
-            }
-        }),
-        new TestCase("bitsetarray has", function(iterations) {
-            var bitsetarray = new BitSetArray(ENTRIES_NUMBER);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                var n = bitsetarray.has(index);
-            }
-        }),
-        new TestCase("bitset64 add", function(iterations) {
-            var bitset64 = new BitSet64(ENTRIES_NUMBER);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                bitset64.add(index);
-            }
-        }),
-        new TestCase("bitset64 has", function(iterations) {
-            var bitset64 = new BitSet64(ENTRIES_NUMBER);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                var n = bitset64.has(index);
-            }
-        }),
-        // new TestCase("bitsetbuffer8 add", function(iterations) {
-        //     var bitsetbuffer8 = new BitSetBuffer8(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         bitsetbuffer8.add(index);
-        //     }
-        // }),
-        // new TestCase("bitsetbuffer8 has", function(iterations) {
-        //     var bitsetbuffer8 = new BitSetBuffer8(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         var n = bitsetbuffer8.has(index);
-        //     }
-        // }),
-        // new TestCase("bitsetbuffer16 add", function(iterations) {
-        //     var bitsetbuffer16 = new BitSetBuffer16(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         bitsetbuffer16.add(index);
-        //     }
-        // }),
-        // new TestCase("bitsetbuffer16 has", function(iterations) {
-        //     var bitsetbuffer16 = new BitSetBuffer16(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         var n = bitsetbuffer16.has(index);
-        //     }
-        // }),
-        // new TestCase("bitsetbuffer32 add", function(iterations) {
-        //     var bitsetbuffer32 = new BitSetBuffer32(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         bitsetbuffer32.add(index);
-        //     }
-        // }),
-        // new TestCase("bitsetbuffer32 has", function(iterations) {
-        //     var bitsetbuffer32 = new BitSetBuffer32(ENTRIES_NUMBER);
-        //     repeat (iterations) {
-        //         var index = irandom(ENTRIES_NUMBER - 1);
-        //         var n = bitsetbuffer32.has(index);
-        //     }
-        // }),
-        new TestCase("bitsetbuffer64 add", function(iterations) {
-            var bitsetbuffer64 = new BitSetBuffer64(ENTRIES_NUMBER);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                bitsetbuffer64.add(index);
-            }
-        }),
-        new TestCase("bitsetbuffer64 has", function(iterations) {
-            var bitsetbuffer64 = new BitSetBuffer64(ENTRIES_NUMBER);
-            repeat (iterations) {
-                var index = irandom(ENTRIES_NUMBER - 1);
-                var n = bitsetbuffer64.has(index);
-            }
-        }),
-    ]),
-    #endregion
-    
-    #region polymorphic functions
-    new Benchmark("Conditions vs polymorphic functions", [
-        new TestCase("conditions plain", function(iterations) {
-            repeat (iterations) {
-                var config = irandom(7);
-                switch (config) {
-                    case 0: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 1: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 2: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 3: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 4: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 5: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 6: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                    case 7: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
-                }
-            }
-        }),
-        new TestCase("conditions call", function(iterations) {
-            func0 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func1 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func2 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func3 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func4 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func5 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func6 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            func7 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            
-            repeat (iterations) {
-                var config = irandom(7);
-                switch (config) {
-                    case 0: var result = func0(); break;
-                    case 1: var result = func1(); break;
-                    case 2: var result = func2(); break;
-                    case 3: var result = func3(); break;
-                    case 4: var result = func4(); break;
-                    case 5: var result = func5(); break;
-                    case 6: var result = func6(); break;
-                    case 7: var result = func7(); break;
-                }
-            }
-        }),
-        new TestCase("polymorphic", function(iterations) {
-            funcs = array_create(8);
-            
-            funcs[0] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[1] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[2] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[3] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[4] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[5] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[6] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            funcs[7] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
-            
-            repeat (iterations) {
-                var config = irandom(7);
-                funcs[config]();
-            }
-        })
-    ]),
-    #endregion
-    
-    #region lerp
-    new Benchmark("Lerp", [
-        new TestCase("runtime", function(iterations) {
-            repeat (iterations) {
-                var a = random(1000);
-                var b = random(1000);
-                var t = random(1);
-                var result = lerp(a, b, t);
-            }
-        }), new TestCase("manually", function(iterations) {
-            repeat (iterations) {
-                var a = random(1000);
-                var b = random(1000);
-                var t = random(1);
-                var result = a + (b - a) * t;
-            }
-        }), new TestCase("dt runtime", function(iterations) {
-            repeat (iterations) {
-                var a = random(1000);
-                var b = random(1000);
-                var t = random(1);
-                var result = lerp(a, b, 1 - power(1 - t, t));
-            }
-        }), new TestCase("dt manually", function(iterations) {
-            repeat (iterations) {
-                var a = random(1000);
-                var b = random(1000);
-                var t = random(1);
-                var result = (a - b) * power(1 - t, t) + b;
-            }
-        }), new TestCase("dt exp", function(iterations) {
-            repeat (iterations) {
-                var a = random(1000);
-                var b = random(1000);
-                var t = random(1);
-                var result = (a - b) * exp(t * ln(1 - t)) + b;
-            }
-        }), new TestCase("decay manually", function(iterations) {
-            repeat (iterations) {
-                var a = random(1000);
-                var b = random(1000);
-                var t = random(1);
-                var result = (a - b) * exp(0.288 * t) + b;
-            }
-        }),
-    ]),
-    #endregion
-    
-    #region distances
-    new Benchmark("Distances", [
-        new TestCase("point_distance_3d", function(iterations) {
-            var x1 = 0;
-            var y1 = 10;
-            var z1 = -45;
-            var x2 = 150;
-            var y2 = 200;
-            var z2 = -500;
-            var dist = 100;
-            repeat (iterations) {
-                var result = point_distance_3d(x1, y1, z1, x2, y2, z2) < dist;
-            }
-        }),
-        new TestCase("dot_product_3d (sqared)", function(iterations) {
-            var x1 = 0;
-            var y1 = 10;
-            var z1 = -45;
-            var x2 = 150;
-            var y2 = 200;
-            var z2 = -500;
-            
-            var distX = x1-x2;
-            var distY = y1-y2;
-            var distZ = z1-z2;
-            
-            var dist2 = sqr(100);
-            repeat (iterations) {
-                var result = dot_product_3d(distX, distY, distZ, distX, distY, distZ) < dist2;
-            }
-        }),
-        new TestCase("distance (sqared)", function(iterations) {
-            var x1 = 0;
-            var y1 = 10;
-            var z1 = -45;
-            var x2 = 150;
-            var y2 = 200;
-            var z2 = -500;
-            
-            var distX = x1-x2;
-            var distY = y1-y2;
-            var distZ = z1-z2;
-            
-            var dist2 = sqr(100);
-            repeat (iterations) {
-                var result = sqr(distX) + sqr(distY) + sqr(distZ) < dist2;
-            }
-        })
-    ]),
-    #endregion
-    
     #region hash functions
     new Benchmark("Hash functions (string)", [
         new TestCase("md5", function(iterations) {
@@ -968,6 +575,401 @@ Benchmarks = [
     #endregion
 ];
 
+var BenchmarksCustom = [
+    #region buffer clear
+    
+    new Benchmark("Buffer clear", [
+        new TestCase("With 1 byte", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u8, 0, 100_000);
+            }
+        }),
+        new TestCase("With 2 bytes", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u16, 0, 100_000);
+            }
+        }),
+        new TestCase("With 4 bytes", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u32, 0, 100_000);
+            }
+        }),
+        new TestCase("With 8 bytes", function(iterations) {
+            repeat (iterations) {
+                buffer_fill(bufferTest, 0, buffer_u64, 0, 100_000);
+            }
+        }),
+        new TestCase("Resize", function(iterations) {
+            repeat (iterations) {
+                buffer_resize(bufferTest, 0);
+                buffer_resize(bufferTest, 100_000);
+            }
+        }),
+        new TestCase("Recreate", function(iterations) {
+            repeat (iterations) {
+                buffer_delete(bufferTest);
+                bufferTest = buffer_create(100_000, buffer_grow, 1);
+            }
+        }),
+    ]),
+    
+    #endregion
+    
+    #region matrix multiplication
+    
+    new Benchmark("Matrix multiplication", [
+        new TestCase("Allocating new array", function(iterations) {
+            var matrix1 = matrix_build_identity();
+            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
+            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
+            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
+            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
+            repeat (iterations) {
+                matrix1 = matrix_multiply(matrix1, matrix2);
+                matrix1 = matrix_multiply(matrix1, matrix3);
+                matrix1 = matrix_multiply(matrix1, matrix4);
+                matrix1 = matrix_multiply(matrix1, matrix5);
+            }
+        }),
+        new TestCase("Reusing old array", function(iterations) {
+            var matrix1 = matrix_build_identity();
+            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
+            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
+            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
+            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
+            repeat (iterations) {
+                matrix_multiply(matrix1, matrix2, matrix1);
+                matrix_multiply(matrix1, matrix3, matrix1);
+                matrix_multiply(matrix1, matrix4, matrix1);
+                matrix_multiply(matrix1, matrix5, matrix1);
+            }
+        }),
+        new TestCase("Matrix stack", function(iterations) {
+            var matrix1 = matrix_build_identity();
+            var matrix2 = matrix_build_lookat(0, 0, 0, 1, 1, 1, 0, 1, 0);
+            var matrix3 = matrix_build_projection_ortho(256, 256, -256, 256);
+            var matrix4 = matrix_build_projection_perspective(256, 256, -256, 256);
+            var matrix5 = matrix_build_projection_perspective_fov(45, 1, -256, 256);
+            repeat (iterations) {
+                matrix_stack_clear();
+                matrix_stack_push(matrix1);
+                matrix_stack_push(matrix2);
+                matrix_stack_push(matrix3);
+                matrix_stack_push(matrix4);
+                matrix_stack_push(matrix5);
+                matrix1 = matrix_stack_top();
+            }
+        }),
+    ]),
+    
+    #endregion
+    
+    #region array vs bitsets
+    new Benchmark("Array vs BitSets", [
+        new TestCase("array add", function(iterations) {
+            var array = array_create(ENTRIES_NUMBER, false);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                array[index] = true;
+            }
+        }),
+        new TestCase("array has", function(iterations) {
+            var array = array_create(ENTRIES_NUMBER, false);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = array[index];
+            }
+        }),
+        // new TestCase("bitset8 add", function(iterations) {
+        //     var bitstet8 = new BitSet8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitstet8.add(index);
+        //     }
+        // }),
+        // new TestCase("bitset8 has", function(iterations) {
+        //     var bitstet8 = new BitSet8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitstet8.has(index);
+        //     }
+        // }),
+        // new TestCase("bitset16 add", function(iterations) {
+        //     var bitstet16 = new BitSet16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitstet16.add(index);
+        //     }
+        // }),
+        // new TestCase("bitset16 has", function(iterations) {
+        //     var bitstet16 = new BitSet16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitstet16.has(index);
+        //     }
+        // }),
+        // new TestCase("bitset32 add", function(iterations) {
+        //     var bitset32 = new BitSet32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitset32.add(index);
+        //     }
+        // }),
+        // new TestCase("bitset32 has", function(iterations) {
+        //     var bitset32 = new BitSet32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitset32.has(index);
+        //     }
+        // }),
+        new TestCase("bitsetarray add", function(iterations) {
+            var bitsetarray = new BitSetArray(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                bitsetarray.add(index);
+            }
+        }),
+        new TestCase("bitsetarray has", function(iterations) {
+            var bitsetarray = new BitSetArray(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = bitsetarray.has(index);
+            }
+        }),
+        new TestCase("bitset64 add", function(iterations) {
+            var bitset64 = new BitSet64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                bitset64.add(index);
+            }
+        }),
+        new TestCase("bitset64 has", function(iterations) {
+            var bitset64 = new BitSet64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = bitset64.has(index);
+            }
+        }),
+        // new TestCase("bitsetbuffer8 add", function(iterations) {
+        //     var bitsetbuffer8 = new BitSetBuffer8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitsetbuffer8.add(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer8 has", function(iterations) {
+        //     var bitsetbuffer8 = new BitSetBuffer8(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitsetbuffer8.has(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer16 add", function(iterations) {
+        //     var bitsetbuffer16 = new BitSetBuffer16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitsetbuffer16.add(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer16 has", function(iterations) {
+        //     var bitsetbuffer16 = new BitSetBuffer16(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitsetbuffer16.has(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer32 add", function(iterations) {
+        //     var bitsetbuffer32 = new BitSetBuffer32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         bitsetbuffer32.add(index);
+        //     }
+        // }),
+        // new TestCase("bitsetbuffer32 has", function(iterations) {
+        //     var bitsetbuffer32 = new BitSetBuffer32(ENTRIES_NUMBER);
+        //     repeat (iterations) {
+        //         var index = irandom(ENTRIES_NUMBER - 1);
+        //         var n = bitsetbuffer32.has(index);
+        //     }
+        // }),
+        new TestCase("bitsetbuffer64 add", function(iterations) {
+            var bitsetbuffer64 = new BitSetBuffer64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                bitsetbuffer64.add(index);
+            }
+        }),
+        new TestCase("bitsetbuffer64 has", function(iterations) {
+            var bitsetbuffer64 = new BitSetBuffer64(ENTRIES_NUMBER);
+            repeat (iterations) {
+                var index = irandom(ENTRIES_NUMBER - 1);
+                var n = bitsetbuffer64.has(index);
+            }
+        }),
+    ]),
+    #endregion
+    
+    #region polymorphic functions
+    new Benchmark("Conditions vs polymorphic functions", [
+        new TestCase("conditions plain", function(iterations) {
+            repeat (iterations) {
+                var config = irandom(7);
+                switch (config) {
+                    case 0: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 1: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 2: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 3: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 4: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 5: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 6: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                    case 7: var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); break;
+                }
+            }
+        }),
+        new TestCase("conditions call", function(iterations) {
+            func0 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func1 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func2 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func3 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func4 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func5 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func6 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            func7 = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            
+            repeat (iterations) {
+                var config = irandom(7);
+                switch (config) {
+                    case 0: var result = func0(); break;
+                    case 1: var result = func1(); break;
+                    case 2: var result = func2(); break;
+                    case 3: var result = func3(); break;
+                    case 4: var result = func4(); break;
+                    case 5: var result = func5(); break;
+                    case 6: var result = func6(); break;
+                    case 7: var result = func7(); break;
+                }
+            }
+        }),
+        new TestCase("polymorphic", function(iterations) {
+            funcs = array_create(8);
+            
+            funcs[0] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[1] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[2] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[3] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[4] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[5] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[6] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            funcs[7] = function() { var result = dot_product_3d(1234, 2345, 3456, 4567, 5678, 6789); };
+            
+            repeat (iterations) {
+                var config = irandom(7);
+                funcs[config]();
+            }
+        })
+    ]),
+    #endregion
+    
+    #region lerp
+    new Benchmark("Lerp", [
+        new TestCase("runtime", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = lerp(a, b, t);
+            }
+        }), new TestCase("manually", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = a + (b - a) * t;
+            }
+        }), new TestCase("dt runtime", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = lerp(a, b, 1 - power(1 - t, t));
+            }
+        }), new TestCase("dt manually", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = (a - b) * power(1 - t, t) + b;
+            }
+        }), new TestCase("dt exp", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = (a - b) * exp(t * ln(1 - t)) + b;
+            }
+        }), new TestCase("decay manually", function(iterations) {
+            repeat (iterations) {
+                var a = random(1000);
+                var b = random(1000);
+                var t = random(1);
+                var result = (a - b) * exp(0.288 * t) + b;
+            }
+        }),
+    ]),
+    #endregion
+    
+    #region distances
+    new Benchmark("Distances", [
+        new TestCase("point_distance_3d", function(iterations) {
+            var x1 = 0;
+            var y1 = 10;
+            var z1 = -45;
+            var x2 = 150;
+            var y2 = 200;
+            var z2 = -500;
+            var dist = 100;
+            repeat (iterations) {
+                var result = point_distance_3d(x1, y1, z1, x2, y2, z2) < dist;
+            }
+        }),
+        new TestCase("dot_product_3d (sqared)", function(iterations) {
+            var x1 = 0;
+            var y1 = 10;
+            var z1 = -45;
+            var x2 = 150;
+            var y2 = 200;
+            var z2 = -500;
+            
+            var distX = x1-x2;
+            var distY = y1-y2;
+            var distZ = z1-z2;
+            
+            var dist2 = sqr(100);
+            repeat (iterations) {
+                var result = dot_product_3d(distX, distY, distZ, distX, distY, distZ) < dist2;
+            }
+        }),
+        new TestCase("distance (sqared)", function(iterations) {
+            var x1 = 0;
+            var y1 = 10;
+            var z1 = -45;
+            var x2 = 150;
+            var y2 = 200;
+            var z2 = -500;
+            
+            var distX = x1-x2;
+            var distY = y1-y2;
+            var distZ = z1-z2;
+            
+            var dist2 = sqr(100);
+            repeat (iterations) {
+                var result = sqr(distX) + sqr(distY) + sqr(distZ) < dist2;
+            }
+        })
+    ]),
+    #endregion
+];
+
 #region definitions
 function Vector2(x, y) constructor {
     self.x = x;
@@ -1055,3 +1057,7 @@ function avec3_dot(v1, v2) {
     return v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
 }
 #endregion
+
+
+
+Benchmarks = array_concat(BenchmarksCustom, Benchmarks);
