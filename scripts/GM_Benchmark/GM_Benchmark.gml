@@ -96,7 +96,65 @@ function possiblyFailErrorCode() {
     return 12345;
 }
 
+function bufferInit() {
+    bufferTest = buffer_create(100_000, buffer_grow, 1);
+    repeat (100_000) {
+        buffer_write(bufferTest, buffer_u8, 10);
+    }
+    buffer_seek(bufferTest, buffer_seek_start, 0);
+}
+
+function bufferInitFast() {
+    bufferTest = buffer_create(100_000, buffer_fast, 1);
+    repeat (100_000) {
+        buffer_write(bufferTest, buffer_u8, 10);
+    }
+    buffer_seek(bufferTest, buffer_seek_start, 0);
+}
+
+function bufferInitNonPadded() {
+    bufferTest = buffer_create(100_000, buffer_grow, 1);
+    
+    var i = 0;
+    var address = 0;
+    repeat (100_000) {
+        if (i % 2 == 0) {
+            buffer_poke(bufferTest, address, buffer_u16, 10);
+            address += ByteSize.buffer_u16;
+        } else {
+            buffer_poke(bufferTest, address, buffer_u64, 10);
+            address += ByteSize.buffer_u64;
+        }
+        
+        i++;
+    }
+}
+
+function bufferInitPadded() {
+    bufferTest = buffer_create(100_000, buffer_grow, 1);
+    
+    var i = 0;
+    var address = 0;
+    repeat (100_000) {
+        if (i % 2 == 0) {
+            buffer_poke(bufferTest, address, buffer_u32, 10);
+            address += ByteSize.buffer_u64;
+        } else {
+            buffer_poke(bufferTest, address, buffer_u64, 10);
+            address += ByteSize.buffer_u64;
+        }
+        
+        i++;
+    }
+}
+
 #macro ENTRIES_NUMBER 1024
+
+enum ByteSize {
+    buffer_u16 = 2,
+    buffer_u32 = 4,
+    buffer_u64 = 8,
+}
 
 Benchmarks = [
     #region try catch
@@ -323,35 +381,80 @@ Benchmarks = [
             repeat (iterations) {
                 var n = arrayTest[i++];
             }
-        }), new TestCase("array write", function(iterations) {
+        }),
+        new TestCase("array write", function(iterations) {
             var i = 0;
             repeat (iterations) {
                 arrayTest[i++] = 10;
             }
-        }), new TestCase("buffer_read", function(iterations) {
+        }),
+        
+        new TestCase("buffer_read", function(iterations) {
+            var i = 0;
             repeat (iterations) {
                 buffer_read(bufferTest, buffer_u8);
+                i++;
             }
-        }), new TestCase("buffer_write", function(iterations) {
+            buffer_seek(bufferTest, buffer_seek_start, 0);
+        }, bufferInit),
+        new TestCase("buffer_write", function(iterations) {
+            var i = 0;
             repeat (iterations) {
                 buffer_write(bufferTest, buffer_u8, 10);
+                i++;
             }
-        }), new TestCase("buffer_peek", function(iterations) {
+            buffer_seek(bufferTest, buffer_seek_start, 0);
+        }, bufferInit),
+        new TestCase("buffer_peek", function(iterations) {
             var i = 0;
             repeat (iterations) {
                 buffer_peek(bufferTest, i++, buffer_u8);
             }
-        }), new TestCase("buffer_poke", function(iterations) {
+        }, bufferInit),
+        new TestCase("buffer_poke", function(iterations) {
             var i = 0;
             repeat (iterations) {
                 buffer_poke(bufferTest, i++, buffer_u8, 10);
             }
-        }), new TestCase("list read", function(iterations) {
+        }, bufferInit),
+        
+        new TestCase("buffer_read fast", function(iterations) {
+            var i = 0;
+            repeat (iterations) {
+                buffer_read(bufferTest, buffer_u8);
+                i++;
+            }
+            buffer_seek(bufferTest, buffer_seek_start, 0);
+        }, bufferInitFast),
+        new TestCase("buffer_write fast", function(iterations) {
+            var i = 0;
+            repeat (iterations) {
+                buffer_write(bufferTest, buffer_u8, 10);
+                i++;
+            }
+            buffer_seek(bufferTest, buffer_seek_start, 0);
+        }, bufferInitFast),
+        new TestCase("buffer_peek fast", function(iterations) {
+            var i = 0;
+            repeat (iterations) {
+                buffer_peek(bufferTest, i++, buffer_u8);
+            }
+        }, bufferInitFast),
+        new TestCase("buffer_poke fast", function(iterations) {
+            var i = 0;
+            repeat (iterations) {
+                buffer_poke(bufferTest, i++, buffer_u8, 10);
+            }
+            buffer_seek(bufferTest, buffer_seek_start, 0);
+        }, bufferInitFast),
+        
+        new TestCase("list read", function(iterations) {
             var i = 0;
             repeat (iterations) {
                 var n = listTest[| i++];
             }
-        }), new TestCase("list write", function(iterations) {
+        }),
+        new TestCase("list write", function(iterations) {
             var i = 0;
             repeat (iterations) {
                 listTest[| i++] = 10;
@@ -668,6 +771,82 @@ Benchmarks = [
 ];
 
 var BenchmarksCustom = [
+    #region matrix math
+    new Benchmark("matrix_transform_vertex", [
+        new TestCase("matrix_transform_vertex 3D", function(iterations) {
+            var matrix = matrix_build_identity();
+            var xx = 100;
+            var yy = 200;
+            var zz = 300;
+            repeat (iterations) {
+                var value = matrix_transform_vertex(matrix, xx, yy, zz);
+            }
+        }),
+        new TestCase("matrix_transform_vertex 4D", function(iterations) {
+            var matrix = matrix_build_identity();
+            var xx = 100;
+            var yy = 200;
+            var zz = 300;
+            var ww = 400;
+            repeat (iterations) {
+                var value = matrix_transform_vertex(matrix, xx, yy, zz, ww);
+            }
+        }),
+        new TestCase("matrix_transform_vertex array 3D", function(iterations) {
+            var matrix = matrix_build_identity();
+            var xx = 100;
+            var yy = 200;
+            var zz = 300;
+            var value = array_create(4);
+            repeat (iterations) {
+                matrix_transform_vertex(matrix, xx, yy, zz, , value);
+            }
+        }),
+        new TestCase("matrix_transform_vertex array 4D", function(iterations) {
+            var matrix = matrix_build_identity();
+            var xx = 100;
+            var yy = 200;
+            var zz = 300;
+            var ww = 400;
+            var value = array_create(4);
+            repeat (iterations) {
+                matrix_transform_vertex(matrix, xx, yy, zz, ww, value);
+            }
+        }),
+    ]),
+    #endregion
+    
+    #region Array values adding
+    
+    new Benchmark("Array values adding", [
+        new TestCase("Array push", function(iterations) {
+            var arr = [];
+            var i = -1;
+            repeat (iterations) {
+                i++;
+                array_push(arr, 123456);
+            }
+        }),
+        new TestCase("Array on index", function(iterations) {
+            var arr = [];
+            var i = -1;
+            repeat (iterations) {
+                i++;
+                arr[i] = 123456;
+            }
+        }),
+        new TestCase("Array pre-allocated", function(iterations) {
+            var arr = array_create(iterations);
+            var i = -1;
+            repeat (iterations) {
+                i++;
+                arr[i] = 123456;
+            }
+        })
+    ]),
+    
+    #endregion
+    
     #region buffer clear
     
     new Benchmark("Buffer clear", [
@@ -675,28 +854,28 @@ var BenchmarksCustom = [
             repeat (iterations) {
                 buffer_fill(bufferTest, 0, buffer_u8, 0, 100_000);
             }
-        }),
+        }, bufferInit),
         new TestCase("With 2 bytes", function(iterations) {
             repeat (iterations) {
                 buffer_fill(bufferTest, 0, buffer_u16, 0, 100_000);
             }
-        }),
+        }, bufferInit),
         new TestCase("With 4 bytes", function(iterations) {
             repeat (iterations) {
                 buffer_fill(bufferTest, 0, buffer_u32, 0, 100_000);
             }
-        }),
+        }, bufferInit),
         new TestCase("With 8 bytes", function(iterations) {
             repeat (iterations) {
                 buffer_fill(bufferTest, 0, buffer_u64, 0, 100_000);
             }
-        }),
+        }, bufferInit),
         new TestCase("Resize", function(iterations) {
             repeat (iterations) {
                 buffer_resize(bufferTest, 0);
                 buffer_resize(bufferTest, 100_000);
             }
-        }),
+        }, bufferInit),
         new TestCase("Recreate", function(iterations) {
             repeat (iterations) {
                 buffer_delete(bufferTest);
@@ -1059,6 +1238,45 @@ var BenchmarksCustom = [
             }
         })
     ]),
+    #endregion
+    
+    #region buffer padding
+    
+    new Benchmark("Buffer Padding", [
+        new TestCase("Non-padded", function(iterations) {
+            var i = 0;
+            var address = 0;
+            
+            repeat (iterations) {
+                if (i % 2 == 0) {
+                    buffer_peek(bufferTest, address, buffer_u32);
+                    address += ByteSize.buffer_u32;
+                } else {
+                    buffer_peek(bufferTest, address, buffer_u64);
+                    address += ByteSize.buffer_u64;
+                }
+            }
+            
+            i++;
+        }, bufferInitNonPadded),
+        new TestCase("Padded", function(iterations) {
+            var i = 0;
+            var address = 0;
+            
+            repeat (iterations) {
+                if (i % 2 == 0) {
+                    buffer_peek(bufferTest, address, buffer_u32);
+                    address += ByteSize.buffer_u64;
+                } else {
+                    buffer_peek(bufferTest, address, buffer_u64);
+                    address += ByteSize.buffer_u64;
+                }
+            }
+            
+            i++;
+        }, bufferInitPadded),
+    ]),
+    
     #endregion
 ];
 
